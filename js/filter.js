@@ -43,11 +43,11 @@ export function sortByRegistrationOrder(words) {
 }
 
 /**
- * 全期間・ブロック指定のみで抽出した単語一覧（習得状況フィルタ前）
+ * 全期間・ブロック指定のみで抽出した単語一覧（未選択時は0件）
  */
 export function getBlockScopedWords(words, selectedBlocks) {
+  if (!selectedBlocks || selectedBlocks.size === 0) return [];
   const ordered = sortByRegistrationOrder(words);
-  if (!selectedBlocks || selectedBlocks.size === 0) return ordered;
   return ordered.filter((_, idx) => selectedBlocks.has(Math.floor(idx / 100)));
 }
 

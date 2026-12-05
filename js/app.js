@@ -111,10 +111,10 @@ function renderBlockSelector() {
     if (b >= blockCount) filterState.selectedBlocks.delete(b);
   }
 
-  // 選択範囲の単語数・未習得数を表示
+  // 選択範囲の未習得数 / 単語数（未選択時は 0 / 0）
   const scoped = getBlockScopedWords(allWords, filterState.selectedBlocks);
   const unmasteredCount = scoped.filter((w) => w.status !== 'mastered').length;
-  blockStatsText.textContent = `未習得 ${unmasteredCount} / ${scoped.length}`;
+  blockStatsText.textContent = `${unmasteredCount} / ${scoped.length}`;
 
   blockGrid.innerHTML = '';
   const frag = document.createDocumentFragment();
