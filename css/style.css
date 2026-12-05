@@ -224,31 +224,46 @@ html, body {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
-.limit-input-row {
+.stepper-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface-subtle);
+  padding: 6px;
+  border-radius: 12px;
 }
 
-.menu-number-input {
-  width: 96px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface-subtle);
+.stepper-btn {
+  width: 40px;
+  height: 36px;
+  border-radius: 9px;
+  border: none;
+  background: var(--surface);
   color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.stepper-btn:active {
+  transform: scale(0.94);
+}
+
+.stepper-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.stepper-value {
+  flex: 1;
+  text-align: center;
   font-size: 15px;
   font-weight: 700;
-  outline: none;
-}
-
-.menu-number-input:focus {
-  border-color: var(--accent);
-}
-
-.limit-unit {
-  font-size: 13px;
-  color: var(--text-muted);
 }
 
 .menu-divider {
@@ -428,49 +443,10 @@ html, body {
   color: var(--text-muted);
 }
 
-.audio-menu-wrap {
-  position: relative;
-}
-
-.audio-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  min-width: 156px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-  padding: 6px;
+.topbar-controls {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  z-index: 80;
-  animation: dropIn 0.14s ease-out;
-}
-
-.audio-opt-btn {
-  width: 100%;
-  text-align: left;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: none;
-  background: transparent;
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.15s, color 0.15s;
-}
-
-.audio-opt-btn:active {
-  background: var(--surface-subtle);
-}
-
-.audio-opt-btn.active {
-  background: var(--accent-soft);
-  color: var(--accent);
+  align-items: center;
+  gap: 6px;
 }
 
 .rate-btn {
@@ -479,10 +455,9 @@ html, body {
   color: var(--text);
   font-size: 12px;
   font-weight: 700;
-  padding: 6px 12px;
+  padding: 6px 10px;
   border-radius: 999px;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
 }
 
 .progress-track {

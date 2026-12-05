@@ -14,8 +14,12 @@ if ('serviceWorker' in navigator) {
 let allWords = [];
 let studyQueue = [];
 let currentIndex = 0;
+const SPEECH_RATES = [0.5, 0.8, 1.0, 1.2, 1.5, 2.0];
 let isRevealed = false;
-let speechRate = 1.0;
+let speechRate = (() => {
+  const saved = Number(localStorage.getItem('vocabflow_speech_rate'));
+  return SPEECH_RATES.includes(saved) ? saved : 1.0;
+})();
 let autoSpeak = localStorage.getItem('vocabflow_auto_speak') === 'true';
 let questionLimit = (() => {
   const saved = Number(localStorage.getItem('vocabflow_question_limit'));
@@ -34,7 +38,9 @@ const dropdownMenu = document.getElementById('dropdownMenu');
 const chkUnmastered = document.getElementById('chkUnmastered');
 const chkMastered = document.getElementById('chkMastered');
 const rangeRadios = document.querySelectorAll('input[name="rangeFilter"]');
-const inputQuestionLimit = document.getElementById('inputQuestionLimit');
+const limitMinusBtn = document.getElementById('limitMinusBtn');
+const limitPlusBtn = document.getElementById('limitPlusBtn');
+const limitValueText = document.getElementById('limitValueText');
 const syncBadge = document.getElementById('syncBadge');
 const syncBtn = document.getElementById('syncBtn');
 
@@ -52,8 +58,6 @@ const statMastered = document.getElementById('statMastered');
 
 const backToStartBtn = document.getElementById('backToStartBtn');
 const progressText = document.getElementById('progressText');
-const audioMenuBtn = document.getElementById('audioMenuBtn');
-const audioDropdown = document.getElementById('audioDropdown');
 const autoSpeakBtn = document.getElementById('autoSpeakBtn');
 const rateToggleBtn = document.getElementById('rateToggleBtn');
 const flashcard = document.getElementById('flashcard');
@@ -62,7 +66,6 @@ const revealBtn = document.getElementById('revealBtn');
 const speakBtn = document.getElementById('speakBtn');
 const meaningArea = document.getElementById('meaningArea');
 const cardMeaning = document.getElementById('cardMeaning');
-const tapHint = document.getElementById('tapHint');
 const btnUnknown = document.getElementById('btnUnknown');
 const btnKnown = document.getElementById('btnKnown');
 
@@ -168,20 +171,43 @@ rangeRadios.forEach((radio) => {
   });
 });
 
-if (questionLimit > 0) {
-  inputQuestionLimit.value = String(questionLimit);
+function updateLimitUI() {
+  limitValueText.textContent = questionLimit > 0 ? `${questionLimit}問` : '全問';
+  limitMinusBtn.disabled = questionLimit === 0;
 }
+updateLimitUI();
 
-inputQuestionLimit.addEventListener('input', () => {
-  const val = parseInt(inputQuestionLimit.value, 10);
+function saveQuestionLimit(val) {
+  questionLimit = val;
   if (val > 0) {
-    questionLimit = val;
     localStorage.setItem('vocabflow_question_limit', String(val));
   } else {
-    questionLimit = 0;
     localStorage.removeItem('vocabflow_question_limit');
   }
+  updateLimitUI();
   renderStartScreen();
+}
+
+limitPlusBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (questionLimit === 0) {
+    saveQuestionLimit(5);
+  } else if (questionLimit === 5) {
+    saveQuestionLimit(10);
+  } else {
+    saveQuestionLimit(questionLimit + 10);
+  }
+});
+
+limitMinusBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (questionLimit <= 5) {
+    saveQuestionLimit(0);
+  } else if (questionLimit === 10) {
+    saveQuestionLimit(5);
+  } else {
+    saveQuestionLimit(questionLimit - 10);
+  }
 });
 
 // 学習開始
@@ -212,7 +238,6 @@ function renderCurrentCard() {
   cardMeaning.textContent = item.meaning;
 
   meaningArea.classList.add('hidden');
-  tapHint.classList.remove('hidden');
 
   if (autoSpeak) {
     speakEnglish(item.word, speechRate);
@@ -220,26 +245,16 @@ function renderCurrentCard() {
 }
 
 function updateAutoSpeakUI() {
-  autoSpeakBtn.textContent = autoSpeak ? '自動音声: ON' : '自動音声: OFF';
-  autoSpeakBtn.classList.toggle('active', autoSpeak);
+  autoSpeakBtn.textContent = autoSpeak ? '自動音声 ON' : '自動音声 OFF';
 }
 updateAutoSpeakUI();
 
-audioMenuBtn.addEventListener('click', (e) => {
-  e.stopPropagation();
-  const isHidden = audioDropdown.classList.toggle('hidden');
-  audioMenuBtn.setAttribute('aria-expanded', String(!isHidden));
-});
+function updateRateUI() {
+  rateToggleBtn.textContent = `${speechRate.toFixed(1)}x`;
+}
+updateRateUI();
 
-document.addEventListener('click', (e) => {
-  if (!audioDropdown.contains(e.target) && !audioMenuBtn.contains(e.target)) {
-    audioDropdown.classList.add('hidden');
-    audioMenuBtn.setAttribute('aria-expanded', 'false');
-  }
-});
-
-autoSpeakBtn.addEventListener('click', (e) => {
-  e.stopPropagation();
+autoSpeakBtn.addEventListener('click', () => {
   autoSpeak = !autoSpeak;
   localStorage.setItem('vocabflow_auto_speak', String(autoSpeak));
   updateAutoSpeakUI();
@@ -256,7 +271,6 @@ function revealMeaning() {
   if (isRevealed) return;
   isRevealed = true;
   meaningArea.classList.remove('hidden');
-  tapHint.classList.add('hidden');
 }
 
 flashcard.addEventListener('click', () => {
@@ -269,10 +283,11 @@ speakBtn.addEventListener('click', (e) => {
   if (item) speakEnglish(item.word, speechRate);
 });
 
-rateToggleBtn.addEventListener('click', (e) => {
-  e.stopPropagation();
-  speechRate = speechRate === 1.0 ? 0.8 : 1.0;
-  rateToggleBtn.textContent = `再生速度: ${speechRate.toFixed(1)}x`;
+rateToggleBtn.addEventListener('click', () => {
+  const idx = SPEECH_RATES.indexOf(speechRate);
+  speechRate = SPEECH_RATES[(idx + 1) % SPEECH_RATES.length];
+  localStorage.setItem('vocabflow_speech_rate', String(speechRate));
+  updateRateUI();
 });
 
 async function judgeCurrent(isKnown) {
