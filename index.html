@@ -89,7 +89,7 @@
         <div class="menu-divider"></div>
 
         <div class="menu-footer">
-          <button id="openSettingsBtn" class="menu-action-btn">接続設定（GAS）</button>
+          <button id="openSettingsBtn" class="menu-action-btn">詳細設定</button>
         </div>
       </div>
     </header>
@@ -104,7 +104,6 @@
             <span id="targetCount" class="count-number">0</span>
             <span class="count-unit">単語</span>
           </div>
-          <p class="count-sub" id="totalStatsText">ローカル保存済み: 0語</p>
 
           <button id="startStudyBtn" class="primary-btn" disabled>
             学習をはじめる
@@ -182,22 +181,50 @@
     </main>
   </div>
 
-  <!-- 接続設定モーダル -->
+  <!-- 詳細設定モーダル（包括メニュー ＋ サブ画面） -->
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal-sheet">
-      <div class="modal-header">
-        <h2>GAS 接続設定</h2>
-        <button id="closeSettingsBtn" class="icon-btn" aria-label="閉じる">✕</button>
+      <!-- 1. 詳細設定トップ（包括メニュー） -->
+      <div id="settingsHomePane">
+        <div class="modal-header">
+          <h2>詳細設定</h2>
+          <button id="closeSettingsBtn" class="icon-btn" aria-label="閉じる">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="settings-group">
+            <div class="settings-group-label">連携</div>
+            <button id="openGasSettingsBtn" class="settings-row-btn" type="button">
+              <span>GAS 接続設定</span>
+              <span class="chevron">›</span>
+            </button>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-group-label">データ管理</div>
+            <button id="forceFullSyncBtn" class="settings-row-btn" type="button">
+              <span>全件再取得（ローカル全件更新）</span>
+              <span class="chevron">↻</span>
+            </button>
+          </div>
+        </div>
       </div>
-      <div class="modal-body">
-        <label class="field-label" for="inputGasUrl">GAS ウェブアプリ URL</label>
-        <input type="url" id="inputGasUrl" class="field-input" placeholder="https://script.google.com/macros/s/.../exec" />
 
-        <label class="field-label" for="inputApiToken">API トークン</label>
-        <input type="password" id="inputApiToken" class="field-input" placeholder="API_TOKEN" />
+      <!-- 2. GAS 接続設定サブ画面（保存のみ） -->
+      <div id="settingsGasPane" class="hidden">
+        <div class="modal-header">
+          <button id="backSettingsHomeBtn" class="text-btn" type="button">← 戻る</button>
+          <h2>GAS 接続設定</h2>
+          <button id="closeSettingsGasBtn" class="icon-btn" aria-label="閉じる">✕</button>
+        </div>
+        <div class="modal-body">
+          <label class="field-label" for="inputGasUrl">GAS ウェブアプリ URL</label>
+          <input type="url" id="inputGasUrl" class="field-input" placeholder="https://script.google.com/macros/s/.../exec" />
 
-        <button id="saveSettingsBtn" class="primary-btn">保存して同期</button>
-        <button id="forceFullSyncBtn" class="secondary-btn">全件を再取得</button>
+          <label class="field-label" for="inputApiToken">API トークン</label>
+          <input type="password" id="inputApiToken" class="field-input" placeholder="API_TOKEN" />
+
+          <button id="saveSettingsBtn" class="primary-btn" type="button">保存</button>
+        </div>
       </div>
     </div>
   </div>

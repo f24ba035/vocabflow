@@ -318,14 +318,15 @@ html, body {
 }
 
 .pill {
-  display: inline-block;
+  display: block;
+  width: fit-content;
   padding: 6px 14px;
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
   font-size: 13px;
   font-weight: 700;
-  margin-bottom: 18px;
+  margin: 0 0 18px 0;
 }
 
 .count-display {
@@ -333,7 +334,7 @@ html, body {
   align-items: baseline;
   justify-content: center;
   gap: 6px;
-  margin-bottom: 8px;
+  margin-bottom: 24px;
 }
 
 .count-number {
@@ -827,6 +828,48 @@ html, body {
 .modal-header h2 {
   margin: 0;
   font-size: 18px;
+}
+
+.settings-group {
+  margin-bottom: 16px;
+}
+
+.settings-group:last-child {
+  margin-bottom: 0;
+}
+
+.settings-group-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+
+.settings-row-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.settings-row-btn:active {
+  transform: scale(0.98);
+}
+
+.settings-row-btn .chevron {
+  font-size: 18px;
+  color: var(--text-muted);
+  line-height: 1;
 }
 
 .field-label {

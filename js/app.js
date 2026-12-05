@@ -50,7 +50,6 @@ const completeView = document.getElementById('completeView');
 
 const activeFilterPill = document.getElementById('activeFilterPill');
 const targetCountEl = document.getElementById('targetCount');
-const totalStatsText = document.getElementById('totalStatsText');
 const startStudyBtn = document.getElementById('startStudyBtn');
 const wordListCount = document.getElementById('wordListCount');
 const wordListContainer = document.getElementById('wordListContainer');
@@ -72,8 +71,13 @@ const completeSummary = document.getElementById('completeSummary');
 const finishHomeBtn = document.getElementById('finishHomeBtn');
 
 const settingsModal = document.getElementById('settingsModal');
+const settingsHomePane = document.getElementById('settingsHomePane');
+const settingsGasPane = document.getElementById('settingsGasPane');
 const openSettingsBtn = document.getElementById('openSettingsBtn');
+const openGasSettingsBtn = document.getElementById('openGasSettingsBtn');
+const backSettingsHomeBtn = document.getElementById('backSettingsHomeBtn');
 const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+const closeSettingsGasBtn = document.getElementById('closeSettingsGasBtn');
 const inputGasUrl = document.getElementById('inputGasUrl');
 const inputApiToken = document.getElementById('inputApiToken');
 const saveSettingsBtn = document.getElementById('saveSettingsBtn');
@@ -93,10 +97,6 @@ function renderStartScreen() {
   const actualCount = questionLimit > 0 ? Math.min(filtered.length, questionLimit) : filtered.length;
   activeFilterPill.textContent = getFilterLabel(filterState);
   targetCountEl.textContent = String(actualCount);
-  totalStatsText.textContent =
-    questionLimit > 0 && filtered.length > questionLimit
-      ? `対象 ${filtered.length}語中 ${actualCount}問を出題（保存済み: ${allWords.length}語）`
-      : `ローカル保存済み: ${allWords.length}語`;
   startStudyBtn.disabled = filtered.length === 0;
 
   // 対象単語の一覧描画
@@ -426,28 +426,42 @@ finishHomeBtn.addEventListener('click', async () => {
 
 syncBtn.addEventListener('click', () => runSync(false));
 
-// 接続設定モーダル
-openSettingsBtn.addEventListener('click', async () => {
+// 詳細設定モーダル（包括メニュー ⇔ GAS接続設定）
+function showSettingsHome() {
+  settingsHomePane.classList.remove('hidden');
+  settingsGasPane.classList.add('hidden');
+}
+
+function closeSettingsModal() {
+  settingsModal.classList.add('hidden');
+}
+
+openSettingsBtn.addEventListener('click', () => {
   dropdownMenu.classList.add('hidden');
-  const { gasUrl, apiToken } = await getConnectionConfig();
-  inputGasUrl.value = gasUrl;
-  inputApiToken.value = apiToken;
+  showSettingsHome();
   settingsModal.classList.remove('hidden');
 });
 
-closeSettingsBtn.addEventListener('click', () => {
-  settingsModal.classList.add('hidden');
+openGasSettingsBtn.addEventListener('click', async () => {
+  const { gasUrl, apiToken } = await getConnectionConfig();
+  inputGasUrl.value = gasUrl;
+  inputApiToken.value = apiToken;
+  settingsHomePane.classList.add('hidden');
+  settingsGasPane.classList.remove('hidden');
 });
+
+backSettingsHomeBtn.addEventListener('click', showSettingsHome);
+closeSettingsBtn.addEventListener('click', closeSettingsModal);
+closeSettingsGasBtn.addEventListener('click', closeSettingsModal);
 
 saveSettingsBtn.addEventListener('click', async () => {
   await saveConnectionConfig(inputGasUrl.value, inputApiToken.value);
-  settingsModal.classList.add('hidden');
-  await runSync(false);
+  setSyncStatus('保存済');
+  showSettingsHome();
 });
 
 forceFullSyncBtn.addEventListener('click', async () => {
-  await saveConnectionConfig(inputGasUrl.value, inputApiToken.value);
-  settingsModal.classList.add('hidden');
+  closeSettingsModal();
   await runSync(true);
 });
 

@@ -5,6 +5,7 @@
 import {
   getMeta,
   setMeta,
+  clearAllWords,
   putWords,
   getDirtyWords,
   clearDirtyIds
@@ -75,6 +76,9 @@ export async function pullDiffUpdates(forceFull = false) {
   const data = await res.json();
   if (!data.ok) throw new Error(data.error || 'sync_pull failed');
 
+  if (forceFull) {
+    await clearAllWords();
+  }
   if (Array.isArray(data.items) && data.items.length > 0) {
     await putWords(data.items);
   }

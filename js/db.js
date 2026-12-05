@@ -49,6 +49,15 @@ export async function getAllWords() {
   return all.filter((w) => !w.is_deleted);
 }
 
+export async function clearAllWords() {
+  const t = await tx('words', 'readwrite');
+  t.objectStore('words').clear();
+  return new Promise((resolve, reject) => {
+    t.oncomplete = () => resolve();
+    t.onerror = () => reject(t.error);
+  });
+}
+
 export async function putWords(items) {
   if (!items || items.length === 0) return;
   const t = await tx('words', 'readwrite');
