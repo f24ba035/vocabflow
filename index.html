@@ -170,21 +170,19 @@
       </section>
 
       <!-- セット完了・振り返り画面 -->
-      <section id="completeView" class="view">
-        <div class="complete-header-card">
-          <h2 id="completeTitle" class="complete-title">セット完了！</h2>
-          <p id="completeSummary" class="complete-sub">10語を仕分けしました</p>
-          <div class="complete-actions">
-            <button id="nextSetBtn" class="primary-btn hidden" type="button">次の10問へ進む</button>
-            <button id="finishHomeBtn" class="secondary-btn" type="button">学習開始画面へ戻る</button>
-          </div>
-        </div>
-
-        <div class="word-list-section">
+      <section id="completeView" class="view complete-view">
+        <div class="word-list-section complete-list-section">
           <div class="word-list-header">
-            <span class="word-list-title">今回の結果（出題順）</span>
+            <span class="word-list-title">今回の結果</span>
           </div>
           <div id="resultListContainer" class="word-list"></div>
+        </div>
+
+        <div class="complete-fixed-footer">
+          <div class="complete-actions">
+            <button id="finishHomeBtn" class="secondary-btn" type="button">終了</button>
+            <button id="nextSetBtn" class="primary-btn hidden" type="button">次へ</button>
+          </div>
         </div>
       </section>
     </main>

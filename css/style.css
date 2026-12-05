@@ -772,36 +772,39 @@ html, body {
   font-weight: 800;
 }
 
-/* 完了・振り返り画面 */
-.complete-header-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 22px 20px;
-  text-align: center;
-  box-shadow: var(--shadow);
+/* 完了・振り返り画面（下部ボタン固定） */
+.complete-list-section {
+  margin-top: 0;
+  padding-bottom: 96px;
 }
 
-.complete-title {
-  margin: 0 0 6px;
-  font-size: 20px;
-  font-weight: 800;
-}
-
-.complete-sub {
-  margin: 0 0 18px;
-  font-size: 13px;
-  color: var(--text-muted);
+.complete-fixed-footer {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 100%;
+  max-width: 520px;
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  background: var(--surface-elevated);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--border);
+  z-index: 60;
 }
 
 .complete-actions {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
 }
 
-.complete-actions .secondary-btn {
+.complete-actions .secondary-btn,
+.complete-actions .primary-btn {
+  flex: 1;
   margin-top: 0;
+  height: 50px;
+  padding: 0 16px;
 }
 
 /* モーダル */

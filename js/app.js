@@ -70,8 +70,6 @@ const cardMeaning = document.getElementById('cardMeaning');
 const btnUnknown = document.getElementById('btnUnknown');
 const btnKnown = document.getElementById('btnKnown');
 
-const completeTitle = document.getElementById('completeTitle');
-const completeSummary = document.getElementById('completeSummary');
 const nextSetBtn = document.getElementById('nextSetBtn');
 const finishHomeBtn = document.getElementById('finishHomeBtn');
 const resultListContainer = document.getElementById('resultListContainer');
@@ -419,14 +417,8 @@ flashcard.addEventListener('touchend', () => {
 async function finishSession() {
   const remaining = sessionPool.length - sessionCursor;
   if (remaining > 0) {
-    const nextCount = questionLimit > 0 ? Math.min(questionLimit, remaining) : remaining;
-    completeTitle.textContent = 'セット完了！';
-    completeSummary.textContent = `${setResults.length}問完了（残り ${remaining}問 / 全 ${sessionPool.length}問）`;
-    nextSetBtn.textContent = `次の${nextCount}問へ進む`;
     nextSetBtn.classList.remove('hidden');
   } else {
-    completeTitle.textContent = '1周お疲れさまでした！';
-    completeSummary.textContent = `全 ${sessionPool.length}問を完了しました`;
     nextSetBtn.classList.add('hidden');
   }
 
