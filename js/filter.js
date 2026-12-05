@@ -28,13 +28,42 @@ export function getDateBoundaries() {
 }
 
 /**
+ * 登録順で100語ブロックに分割するための安定ソート
+ */
+export function sortByRegistrationOrder(words) {
+  return words
+    .filter((w) => !w.is_deleted)
+    .slice()
+    .sort((a, b) => {
+      const da = String(a.registered_at || '');
+      const db = String(b.registered_at || '');
+      if (da !== db) return da < db ? -1 : 1;
+      return String(a.id || '').localeCompare(String(b.id || ''));
+    });
+}
+
+/**
+ * 全期間・ブロック指定のみで抽出した単語一覧（習得状況フィルタ前）
+ */
+export function getBlockScopedWords(words, selectedBlocks) {
+  const ordered = sortByRegistrationOrder(words);
+  if (!selectedBlocks || selectedBlocks.size === 0) return ordered;
+  return ordered.filter((_, idx) => selectedBlocks.has(Math.floor(idx / 100)));
+}
+
+/**
  * @param {Array} words
- * @param {{ range: 'today'|'week'|'all', includeUnmastered: boolean, includeMastered: boolean }} filter
+ * @param {{ range: 'today'|'week'|'all', includeUnmastered: boolean, includeMastered: boolean, selectedBlocks?: Set<number> }} filter
  */
 export function filterWords(words, filter) {
   const { today, sixDaysAgo } = getDateBoundaries();
 
-  return words.filter((w) => {
+  const baseList =
+    filter.range === 'all'
+      ? getBlockScopedWords(words, filter.selectedBlocks)
+      : words.filter((w) => !w.is_deleted);
+
+  return baseList.filter((w) => {
     if (w.is_deleted) return false;
 
     // 1. 期間フィルタ

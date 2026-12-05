@@ -1,5 +1,5 @@
 import { getAllWords, updateWordLocal } from './db.js';
-import { filterWords } from './filter.js';
+import { filterWords, getBlockScopedWords } from './filter.js';
 import { speakEnglish } from './audio.js';
 import { syncAll, pushDirtyUpdates, getConnectionConfig, saveConnectionConfig } from './sync.js';
 
@@ -32,7 +32,8 @@ let questionLimit = (() => {
 const filterState = {
   range: 'week',
   includeUnmastered: true,
-  includeMastered: false
+  includeMastered: false,
+  selectedBlocks: new Set()
 };
 
 // DOM要素
@@ -44,6 +45,9 @@ const rangeRadios = document.querySelectorAll('input[name="rangeFilter"]');
 const limitMinusBtn = document.getElementById('limitMinusBtn');
 const limitPlusBtn = document.getElementById('limitPlusBtn');
 const limitValueText = document.getElementById('limitValueText');
+const blockSection = document.getElementById('blockSection');
+const blockStatsText = document.getElementById('blockStatsText');
+const blockGrid = document.getElementById('blockGrid');
 const syncBadge = document.getElementById('syncBadge');
 const syncBtn = document.getElementById('syncBtn');
 
@@ -95,7 +99,46 @@ function setSyncStatus(text) {
   syncBadge.textContent = text;
 }
 
+function renderBlockSelector() {
+  const isAllRange = filterState.range === 'all';
+  blockSection.classList.toggle('disabled', !isAllRange);
+
+  const totalActive = allWords.length;
+  const blockCount = Math.max(1, Math.ceil(totalActive / 100));
+
+  // 存在しなくなったブロック選択をクリーンアップ
+  for (const b of Array.from(filterState.selectedBlocks)) {
+    if (b >= blockCount) filterState.selectedBlocks.delete(b);
+  }
+
+  // 選択範囲の単語数・未習得数を表示
+  const scoped = getBlockScopedWords(allWords, filterState.selectedBlocks);
+  const unmasteredCount = scoped.filter((w) => w.status !== 'mastered').length;
+  blockStatsText.textContent = `未習得 ${unmasteredCount} / ${scoped.length}`;
+
+  blockGrid.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < blockCount; i++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `block-btn${filterState.selectedBlocks.has(i) ? ' active' : ''}`;
+    btn.textContent = String((i + 1) * 100);
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (filterState.selectedBlocks.has(i)) {
+        filterState.selectedBlocks.delete(i);
+      } else {
+        filterState.selectedBlocks.add(i);
+      }
+      renderStartScreen();
+    });
+    frag.appendChild(btn);
+  }
+  blockGrid.appendChild(frag);
+}
+
 function renderStartScreen() {
+  renderBlockSelector();
   const filtered = filterWords(allWords, filterState);
   const actualCount = questionLimit > 0 ? Math.min(filtered.length, questionLimit) : filtered.length;
   targetCountEl.textContent = String(actualCount);
