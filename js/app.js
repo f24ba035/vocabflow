@@ -1,5 +1,5 @@
 import { getAllWords, updateWordLocal } from './db.js';
-import { filterWords, getFilterLabel } from './filter.js';
+import { filterWords } from './filter.js';
 import { speakEnglish } from './audio.js';
 import { syncAll, pushDirtyUpdates, getConnectionConfig, saveConnectionConfig } from './sync.js';
 
@@ -51,7 +51,6 @@ const startView = document.getElementById('startView');
 const studyView = document.getElementById('studyView');
 const completeView = document.getElementById('completeView');
 
-const activeFilterPill = document.getElementById('activeFilterPill');
 const targetCountEl = document.getElementById('targetCount');
 const startStudyBtn = document.getElementById('startStudyBtn');
 const wordListCount = document.getElementById('wordListCount');
@@ -99,7 +98,6 @@ function setSyncStatus(text) {
 function renderStartScreen() {
   const filtered = filterWords(allWords, filterState);
   const actualCount = questionLimit > 0 ? Math.min(filtered.length, questionLimit) : filtered.length;
-  activeFilterPill.textContent = getFilterLabel(filterState);
   targetCountEl.textContent = String(actualCount);
   startStudyBtn.disabled = filtered.length === 0;
 
