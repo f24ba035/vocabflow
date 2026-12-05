@@ -12,10 +12,13 @@ function pickBestEnglishVoice() {
   const voices = window.speechSynthesis.getVoices();
   if (!voices || voices.length === 0) return null;
 
-  // iOSの拡張・プレミアム音声や en-US を優先
+  // Zoe（プレミアム）を最優先し、次にその他プレミアム/拡張、標準 en-US の順で選択
   const enUsVoices = voices.filter((v) => v.lang === 'en-US' || v.lang === 'en_US');
   const preferred =
-    enUsVoices.find((v) => /premium|enhanced|samantha|zoe/i.test(v.name)) ||
+    enUsVoices.find((v) => /zoe/i.test(v.name) && /premium/i.test(v.name)) ||
+    enUsVoices.find((v) => /zoe/i.test(v.name)) ||
+    enUsVoices.find((v) => /premium/i.test(v.name)) ||
+    enUsVoices.find((v) => /enhanced/i.test(v.name)) ||
     enUsVoices[0] ||
     voices.find((v) => v.lang.startsWith('en'));
 
