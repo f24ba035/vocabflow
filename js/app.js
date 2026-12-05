@@ -123,12 +123,7 @@ function renderStartScreen() {
     en.className = 'word-row-en';
     en.textContent = item.word;
 
-    const ja = document.createElement('div');
-    ja.className = 'word-row-ja';
-    ja.textContent = item.meaning;
-
     main.appendChild(en);
-    main.appendChild(ja);
 
     const playBtn = document.createElement('button');
     playBtn.className = 'word-row-play';
