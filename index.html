@@ -43,16 +43,16 @@
       <div id="dropdownMenu" class="dropdown-menu hidden" role="menu">
         <div class="menu-section">
           <div class="menu-label">習得状況</div>
-          <label class="check-row">
-            <input type="checkbox" id="chkUnmastered" checked />
-            <span class="check-box"></span>
-            <span>未習得</span>
-          </label>
-          <label class="check-row">
-            <input type="checkbox" id="chkMastered" />
-            <span class="check-box"></span>
-            <span>習得済み</span>
-          </label>
+          <div class="toggle-grid">
+            <label class="toggle-btn-item">
+              <input type="checkbox" id="chkUnmastered" checked />
+              <span>未習得</span>
+            </label>
+            <label class="toggle-btn-item">
+              <input type="checkbox" id="chkMastered" />
+              <span>習得済み</span>
+            </label>
+          </div>
         </div>
 
         <div class="menu-divider"></div>
