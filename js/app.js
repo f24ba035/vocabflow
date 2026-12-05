@@ -14,7 +14,7 @@ if ('serviceWorker' in navigator) {
 let allWords = [];
 let studyQueue = [];
 let currentIndex = 0;
-const SPEECH_RATES = [0.5, 0.8, 1.0, 1.2, 1.5, 2.0];
+const SPEECH_RATES = [0.5, 0.8, 1.0, 1.2];
 let isRevealed = false;
 let speechRate = (() => {
   const saved = Number(localStorage.getItem('vocabflow_speech_rate'));
