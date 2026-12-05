@@ -77,6 +77,16 @@
 
         <div class="menu-divider"></div>
 
+        <div class="menu-section">
+          <label class="menu-label" for="inputQuestionLimit">一度の出題数</label>
+          <div class="limit-input-row">
+            <input type="number" id="inputQuestionLimit" class="menu-number-input" min="1" inputmode="numeric" placeholder="全問" />
+            <span class="limit-unit">問（空欄で全問）</span>
+          </div>
+        </div>
+
+        <div class="menu-divider"></div>
+
         <div class="menu-footer">
           <button id="openSettingsBtn" class="menu-action-btn">接続設定（GAS）</button>
         </div>
@@ -121,14 +131,13 @@
         <div class="study-topbar">
           <button id="backToStartBtn" class="text-btn">← 終了</button>
           <span id="progressText" class="progress-text">1 / 10</span>
-          <div class="topbar-controls">
-            <button id="autoSpeakBtn" class="rate-btn" title="自動音声再生">自動音声 OFF</button>
-            <button id="rateToggleBtn" class="rate-btn" title="読み上げ速度">1.0x</button>
+          <div class="audio-menu-wrap">
+            <button id="audioMenuBtn" class="rate-btn" aria-label="音声設定" aria-expanded="false">🔊 音声</button>
+            <div id="audioDropdown" class="audio-dropdown hidden">
+              <button id="autoSpeakBtn" class="audio-opt-btn">自動音声: OFF</button>
+              <button id="rateToggleBtn" class="audio-opt-btn">再生速度: 1.0x</button>
+            </div>
           </div>
-        </div>
-
-        <div class="progress-track">
-          <div id="progressFill" class="progress-fill"></div>
         </div>
 
         <div class="card-stage">
@@ -136,21 +145,12 @@
             <div class="swipe-hint swipe-left">わからない</div>
             <div class="swipe-hint swipe-right">わかる</div>
 
-            <div class="card-top-meta">
-              <span id="cardStatusTag" class="status-tag">未習得</span>
-              <span id="cardDateTag" class="date-tag">2026-12-05</span>
-            </div>
-
             <div class="card-body">
               <div id="cardWord" class="card-word">ephemeral</div>
 
               <div id="meaningArea" class="meaning-area hidden">
                 <div class="meaning-divider"></div>
                 <div id="cardMeaning" class="card-meaning">つかの間の、はかない</div>
-                <div class="card-extra">
-                  <span id="cardReviewCount">学習回数: 0</span>
-                  <a id="cardSourceLink" class="source-link hidden" target="_blank" rel="noopener noreferrer">登録元ページ ↗</a>
-                </div>
               </div>
               <p id="tapHint" class="tap-hint">タップまたは「解説」で意味を表示</p>
             </div>

@@ -17,6 +17,10 @@ let currentIndex = 0;
 let isRevealed = false;
 let speechRate = 1.0;
 let autoSpeak = localStorage.getItem('vocabflow_auto_speak') === 'true';
+let questionLimit = (() => {
+  const saved = Number(localStorage.getItem('vocabflow_question_limit'));
+  return saved > 0 ? saved : 0;
+})();
 
 const filterState = {
   range: 'week',
@@ -30,6 +34,7 @@ const dropdownMenu = document.getElementById('dropdownMenu');
 const chkUnmastered = document.getElementById('chkUnmastered');
 const chkMastered = document.getElementById('chkMastered');
 const rangeRadios = document.querySelectorAll('input[name="rangeFilter"]');
+const inputQuestionLimit = document.getElementById('inputQuestionLimit');
 const syncBadge = document.getElementById('syncBadge');
 const syncBtn = document.getElementById('syncBtn');
 
@@ -47,19 +52,16 @@ const statMastered = document.getElementById('statMastered');
 
 const backToStartBtn = document.getElementById('backToStartBtn');
 const progressText = document.getElementById('progressText');
-const progressFill = document.getElementById('progressFill');
+const audioMenuBtn = document.getElementById('audioMenuBtn');
+const audioDropdown = document.getElementById('audioDropdown');
 const autoSpeakBtn = document.getElementById('autoSpeakBtn');
 const rateToggleBtn = document.getElementById('rateToggleBtn');
 const flashcard = document.getElementById('flashcard');
-const cardStatusTag = document.getElementById('cardStatusTag');
-const cardDateTag = document.getElementById('cardDateTag');
 const cardWord = document.getElementById('cardWord');
 const revealBtn = document.getElementById('revealBtn');
 const speakBtn = document.getElementById('speakBtn');
 const meaningArea = document.getElementById('meaningArea');
 const cardMeaning = document.getElementById('cardMeaning');
-const cardReviewCount = document.getElementById('cardReviewCount');
-const cardSourceLink = document.getElementById('cardSourceLink');
 const tapHint = document.getElementById('tapHint');
 const btnUnknown = document.getElementById('btnUnknown');
 const btnKnown = document.getElementById('btnKnown');
@@ -86,9 +88,13 @@ function setSyncStatus(text) {
 
 function renderStartScreen() {
   const filtered = filterWords(allWords, filterState);
+  const actualCount = questionLimit > 0 ? Math.min(filtered.length, questionLimit) : filtered.length;
   activeFilterPill.textContent = getFilterLabel(filterState);
-  targetCountEl.textContent = String(filtered.length);
-  totalStatsText.textContent = `ローカル保存済み: ${allWords.length}語`;
+  targetCountEl.textContent = String(actualCount);
+  totalStatsText.textContent =
+    questionLimit > 0 && filtered.length > questionLimit
+      ? `対象 ${filtered.length}語中 ${actualCount}問を出題（保存済み: ${allWords.length}語）`
+      : `ローカル保存済み: ${allWords.length}語`;
   startStudyBtn.disabled = filtered.length === 0;
 
   // サマリー統計
@@ -162,9 +168,26 @@ rangeRadios.forEach((radio) => {
   });
 });
 
+if (questionLimit > 0) {
+  inputQuestionLimit.value = String(questionLimit);
+}
+
+inputQuestionLimit.addEventListener('input', () => {
+  const val = parseInt(inputQuestionLimit.value, 10);
+  if (val > 0) {
+    questionLimit = val;
+    localStorage.setItem('vocabflow_question_limit', String(val));
+  } else {
+    questionLimit = 0;
+    localStorage.removeItem('vocabflow_question_limit');
+  }
+  renderStartScreen();
+});
+
 // 学習開始
 startStudyBtn.addEventListener('click', () => {
-  studyQueue = filterWords(allWords, filterState);
+  const filtered = filterWords(allWords, filterState);
+  studyQueue = questionLimit > 0 ? filtered.slice(0, questionLimit) : filtered;
   if (studyQueue.length === 0) return;
   currentIndex = 0;
   dropdownMenu.classList.add('hidden');
@@ -184,23 +207,9 @@ function renderCurrentCard() {
   flashcard.style.opacity = '1';
 
   progressText.textContent = `${currentIndex + 1} / ${studyQueue.length}`;
-  progressFill.style.width = `${(currentIndex / studyQueue.length) * 100}%`;
-
-  const isMastered = item.status === 'mastered';
-  cardStatusTag.textContent = isMastered ? '習得済み' : '未習得';
-  cardStatusTag.className = `status-tag ${isMastered ? 'mastered' : ''}`;
-  cardDateTag.textContent = item.registered_at || '';
 
   cardWord.textContent = item.word;
   cardMeaning.textContent = item.meaning;
-  cardReviewCount.textContent = `学習回数: ${item.review_count || 0}`;
-
-  if (item.source_url) {
-    cardSourceLink.href = item.source_url;
-    cardSourceLink.classList.remove('hidden');
-  } else {
-    cardSourceLink.classList.add('hidden');
-  }
 
   meaningArea.classList.add('hidden');
   tapHint.classList.remove('hidden');
@@ -211,12 +220,26 @@ function renderCurrentCard() {
 }
 
 function updateAutoSpeakUI() {
-  autoSpeakBtn.textContent = autoSpeak ? '自動音声 ON' : '自動音声 OFF';
+  autoSpeakBtn.textContent = autoSpeak ? '自動音声: ON' : '自動音声: OFF';
   autoSpeakBtn.classList.toggle('active', autoSpeak);
 }
 updateAutoSpeakUI();
 
-autoSpeakBtn.addEventListener('click', () => {
+audioMenuBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const isHidden = audioDropdown.classList.toggle('hidden');
+  audioMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+});
+
+document.addEventListener('click', (e) => {
+  if (!audioDropdown.contains(e.target) && !audioMenuBtn.contains(e.target)) {
+    audioDropdown.classList.add('hidden');
+    audioMenuBtn.setAttribute('aria-expanded', 'false');
+  }
+});
+
+autoSpeakBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
   autoSpeak = !autoSpeak;
   localStorage.setItem('vocabflow_auto_speak', String(autoSpeak));
   updateAutoSpeakUI();
@@ -236,8 +259,7 @@ function revealMeaning() {
   tapHint.classList.add('hidden');
 }
 
-flashcard.addEventListener('click', (e) => {
-  if (e.target.closest('#speakBtn') || e.target.closest('#cardSourceLink')) return;
+flashcard.addEventListener('click', () => {
   revealMeaning();
 });
 
@@ -247,9 +269,10 @@ speakBtn.addEventListener('click', (e) => {
   if (item) speakEnglish(item.word, speechRate);
 });
 
-rateToggleBtn.addEventListener('click', () => {
+rateToggleBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
   speechRate = speechRate === 1.0 ? 0.8 : 1.0;
-  rateToggleBtn.textContent = `${speechRate.toFixed(1)}x`;
+  rateToggleBtn.textContent = `再生速度: ${speechRate.toFixed(1)}x`;
 });
 
 async function judgeCurrent(isKnown) {
@@ -309,7 +332,6 @@ flashcard.addEventListener('touchend', () => {
 });
 
 async function finishSession() {
-  progressFill.style.width = '100%';
   completeSummary.textContent = `${studyQueue.length}語を仕分けしました`;
   switchView(completeView);
   await refreshFromLocal();

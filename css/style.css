@@ -224,6 +224,33 @@ html, body {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
+.limit-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.menu-number-input {
+  width: 96px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  outline: none;
+}
+
+.menu-number-input:focus {
+  border-color: var(--accent);
+}
+
+.limit-unit {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
 .menu-divider {
   height: 1px;
   background: var(--border);
@@ -401,10 +428,49 @@ html, body {
   color: var(--text-muted);
 }
 
-.topbar-controls {
+.audio-menu-wrap {
+  position: relative;
+}
+
+.audio-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 156px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 6px;
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 80;
+  animation: dropIn 0.14s ease-out;
+}
+
+.audio-opt-btn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.audio-opt-btn:active {
+  background: var(--surface-subtle);
+}
+
+.audio-opt-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .rate-btn {
@@ -413,15 +479,10 @@ html, body {
   color: var(--text);
   font-size: 12px;
   font-weight: 700;
-  padding: 6px 10px;
+  padding: 6px 12px;
   border-radius: 999px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
-}
-
-.rate-btn.active {
-  background: var(--accent-soft);
-  color: var(--accent);
 }
 
 .progress-track {
