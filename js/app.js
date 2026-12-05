@@ -125,6 +125,15 @@ function renderStartScreen() {
 
     main.appendChild(en);
 
+    const actions = document.createElement('div');
+    actions.className = 'word-row-actions';
+
+    const statusIcon = document.createElement('span');
+    const isMastered = item.status === 'mastered';
+    statusIcon.className = `word-status-icon ${isMastered ? 'mastered' : 'unmastered'}`;
+    statusIcon.textContent = isMastered ? '✓' : '!';
+    statusIcon.setAttribute('aria-label', isMastered ? '習得済み' : '未習得');
+
     const playBtn = document.createElement('button');
     playBtn.className = 'word-row-play';
     playBtn.type = 'button';
@@ -132,8 +141,11 @@ function renderStartScreen() {
     playBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4" /></svg>';
     playBtn.addEventListener('click', () => speakEnglish(item.word, speechRate));
 
+    actions.appendChild(statusIcon);
+    actions.appendChild(playBtn);
+
     row.appendChild(main);
-    row.appendChild(playBtn);
+    row.appendChild(actions);
     frag.appendChild(row);
   }
   wordListContainer.appendChild(frag);

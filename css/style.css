@@ -453,6 +453,35 @@ html, body {
   word-break: break-word;
 }
 
+.word-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.word-status-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.word-status-icon.unmastered {
+  background: var(--unknown-soft);
+  color: var(--unknown);
+}
+
+.word-status-icon.mastered {
+  background: var(--known-soft);
+  color: var(--known);
+}
+
 .word-row-play {
   width: 36px;
   height: 36px;
