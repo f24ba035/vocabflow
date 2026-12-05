@@ -1,0 +1,18 @@
+{
+  "name": "VocabFlow 単語帳",
+  "short_name": "VocabFlow",
+  "description": "差分同期＆オフライン対応のモダン仕分け単語帳",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

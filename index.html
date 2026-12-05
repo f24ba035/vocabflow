@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VocabFlow" />
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+  <title>VocabFlow</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="header-left">
+        <button id="menuBtn" class="icon-btn" aria-label="学習スタイルメニュー" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        <span class="app-title">VocabFlow</span>
+      </div>
+      <div class="header-right">
+        <span id="syncBadge" class="sync-badge">待機中</span>
+        <button id="syncBtn" class="icon-btn" aria-label="差分同期">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- ドロップダウン・ハンバーガーメニュー -->
+      <div id="dropdownMenu" class="dropdown-menu hidden" role="menu">
+        <div class="menu-section">
+          <div class="menu-label">習得状況</div>
+          <label class="check-row">
+            <input type="checkbox" id="chkUnmastered" checked />
+            <span class="check-box"></span>
+            <span>未習得</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="chkMastered" />
+            <span class="check-box"></span>
+            <span>習得済み</span>
+          </label>
+        </div>
+
+        <div class="menu-divider"></div>
+
+        <div class="menu-section">
+          <div class="menu-label">期間</div>
+          <div class="segmented-control" role="radiogroup" aria-label="期間フィルタ">
+            <label class="seg-item">
+              <input type="radio" name="rangeFilter" value="today" />
+              <span>今日</span>
+            </label>
+            <label class="seg-item">
+              <input type="radio" name="rangeFilter" value="week" checked />
+              <span>1週間</span>
+            </label>
+            <label class="seg-item">
+              <input type="radio" name="rangeFilter" value="all" />
+              <span>全期間</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="menu-divider"></div>
+
+        <div class="menu-footer">
+          <button id="openSettingsBtn" class="menu-action-btn">接続設定（GAS）</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="app-main">
+      <!-- 共通の学習開始画面 -->
+      <section id="startView" class="view active">
+        <div class="summary-card">
+          <div class="pill" id="activeFilterPill">1週間以内 ・ 未習得</div>
+          <div class="count-display">
+            <span id="targetCount" class="count-number">0</span>
+            <span class="count-unit">単語</span>
+          </div>
+          <p class="count-sub" id="totalStatsText">ローカル保存済み: 0語</p>
+
+          <button id="startStudyBtn" class="primary-btn" disabled>
+            学習をはじめる
+          </button>
+        </div>
+
+        <div class="quick-stats">
+          <div class="stat-box">
+            <span class="stat-label">今日登録</span>
+            <span class="stat-val" id="statToday">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">1週間以内</span>
+            <span class="stat-val" id="statWeek">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">習得済み</span>
+            <span class="stat-val" id="statMastered">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 仕分け学習画面 -->
+      <section id="studyView" class="view">
+        <div class="study-topbar">
+          <button id="backToStartBtn" class="text-btn">← 終了</button>
+          <span id="progressText" class="progress-text">1 / 10</span>
+          <button id="rateToggleBtn" class="rate-btn" title="読み上げ速度">1.0x</button>
+        </div>
+
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <div class="card-stage">
+          <div id="flashcard" class="flashcard" tabindex="0">
+            <div class="swipe-hint swipe-left">わからない</div>
+            <div class="swipe-hint swipe-right">わかる</div>
+
+            <div class="card-top-meta">
+              <span id="cardStatusTag" class="status-tag">未習得</span>
+              <span id="cardDateTag" class="date-tag">2026-12-05</span>
+            </div>
+
+            <div class="card-body">
+              <div id="cardWord" class="card-word">ephemeral</div>
+              <button id="speakBtn" class="speak-btn" aria-label="発音を聞く">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <span>発音</span>
+              </button>
+
+              <div id="meaningArea" class="meaning-area hidden">
+                <div class="meaning-divider"></div>
+                <div id="cardMeaning" class="card-meaning">つかの間の、はかない</div>
+                <div class="card-extra">
+                  <span id="cardReviewCount">学習回数: 0</span>
+                  <a id="cardSourceLink" class="source-link hidden" target="_blank" rel="noopener noreferrer">登録元ページ ↗</a>
+                </div>
+              </div>
+              <p id="tapHint" class="tap-hint">タップして意味を表示</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="judge-actions">
+          <button id="btnUnknown" class="judge-btn btn-unknown">
+            <span class="judge-icon">✕</span>
+            <span>わからない</span>
+          </button>
+          <button id="btnKnown" class="judge-btn btn-known">
+            <span class="judge-icon">○</span>
+            <span>わかる</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 学習完了画面 -->
+      <section id="completeView" class="view">
+        <div class="summary-card">
+          <div class="complete-icon">✓</div>
+          <h2 class="complete-title">お疲れさまでした！</h2>
+          <p id="completeSummary" class="count-sub">10語を仕分けしました</p>
+          <button id="finishHomeBtn" class="primary-btn">学習開始画面へ戻る</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 接続設定モーダル -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>GAS 接続設定</h2>
+        <button id="closeSettingsBtn" class="icon-btn" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="inputGasUrl">GAS ウェブアプリ URL</label>
+        <input type="url" id="inputGasUrl" class="field-input" placeholder="https://script.google.com/macros/s/.../exec" />
+
+        <label class="field-label" for="inputApiToken">API トークン</label>
+        <input type="password" id="inputApiToken" class="field-input" placeholder="API_TOKEN" />
+
+        <button id="saveSettingsBtn" class="primary-btn">保存して同期</button>
+        <button id="forceFullSyncBtn" class="secondary-btn">全件を再取得</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

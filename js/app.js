@@ -1,0 +1,348 @@
+import { getAllWords, updateWordLocal } from './db.js';
+import { filterWords, getFilterLabel } from './filter.js';
+import { speakEnglish } from './audio.js';
+import { syncAll, pushDirtyUpdates, getConnectionConfig, saveConnectionConfig } from './sync.js';
+
+// Service Worker 登録
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// 状態管理
+let allWords = [];
+let studyQueue = [];
+let currentIndex = 0;
+let isRevealed = false;
+let speechRate = 1.0;
+
+const filterState = {
+  range: 'week',
+  includeUnmastered: true,
+  includeMastered: false
+};
+
+// DOM要素
+const menuBtn = document.getElementById('menuBtn');
+const dropdownMenu = document.getElementById('dropdownMenu');
+const chkUnmastered = document.getElementById('chkUnmastered');
+const chkMastered = document.getElementById('chkMastered');
+const rangeRadios = document.querySelectorAll('input[name="rangeFilter"]');
+const syncBadge = document.getElementById('syncBadge');
+const syncBtn = document.getElementById('syncBtn');
+
+const startView = document.getElementById('startView');
+const studyView = document.getElementById('studyView');
+const completeView = document.getElementById('completeView');
+
+const activeFilterPill = document.getElementById('activeFilterPill');
+const targetCountEl = document.getElementById('targetCount');
+const totalStatsText = document.getElementById('totalStatsText');
+const startStudyBtn = document.getElementById('startStudyBtn');
+const statToday = document.getElementById('statToday');
+const statWeek = document.getElementById('statWeek');
+const statMastered = document.getElementById('statMastered');
+
+const backToStartBtn = document.getElementById('backToStartBtn');
+const progressText = document.getElementById('progressText');
+const progressFill = document.getElementById('progressFill');
+const rateToggleBtn = document.getElementById('rateToggleBtn');
+const flashcard = document.getElementById('flashcard');
+const cardStatusTag = document.getElementById('cardStatusTag');
+const cardDateTag = document.getElementById('cardDateTag');
+const cardWord = document.getElementById('cardWord');
+const speakBtn = document.getElementById('speakBtn');
+const meaningArea = document.getElementById('meaningArea');
+const cardMeaning = document.getElementById('cardMeaning');
+const cardReviewCount = document.getElementById('cardReviewCount');
+const cardSourceLink = document.getElementById('cardSourceLink');
+const tapHint = document.getElementById('tapHint');
+const btnUnknown = document.getElementById('btnUnknown');
+const btnKnown = document.getElementById('btnKnown');
+
+const completeSummary = document.getElementById('completeSummary');
+const finishHomeBtn = document.getElementById('finishHomeBtn');
+
+const settingsModal = document.getElementById('settingsModal');
+const openSettingsBtn = document.getElementById('openSettingsBtn');
+const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+const inputGasUrl = document.getElementById('inputGasUrl');
+const inputApiToken = document.getElementById('inputApiToken');
+const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+const forceFullSyncBtn = document.getElementById('forceFullSyncBtn');
+
+function switchView(viewEl) {
+  [startView, studyView, completeView].forEach((v) => v.classList.remove('active'));
+  viewEl.classList.add('active');
+}
+
+function setSyncStatus(text) {
+  syncBadge.textContent = text;
+}
+
+function renderStartScreen() {
+  const filtered = filterWords(allWords, filterState);
+  activeFilterPill.textContent = getFilterLabel(filterState);
+  targetCountEl.textContent = String(filtered.length);
+  totalStatsText.textContent = `ローカル保存済み: ${allWords.length}語`;
+  startStudyBtn.disabled = filtered.length === 0;
+
+  // サマリー統計
+  statToday.textContent = String(
+    filterWords(allWords, { range: 'today', includeUnmastered: true, includeMastered: true }).length
+  );
+  statWeek.textContent = String(
+    filterWords(allWords, { range: 'week', includeUnmastered: true, includeMastered: true }).length
+  );
+  statMastered.textContent = String(
+    filterWords(allWords, { range: 'all', includeUnmastered: false, includeMastered: true }).length
+  );
+}
+
+async function refreshFromLocal() {
+  allWords = await getAllWords();
+  renderStartScreen();
+}
+
+async function runSync(forceFull = false) {
+  setSyncStatus('同期中...');
+  try {
+    const res = await syncAll(forceFull);
+    if (res.unconfigured) {
+      setSyncStatus('未設定');
+      return;
+    }
+    if (res.offline) {
+      setSyncStatus('オフライン');
+      return;
+    }
+    await refreshFromLocal();
+    setSyncStatus(res.pulled > 0 ? `+${res.pulled}件同期` : '最新');
+  } catch (err) {
+    console.error(err);
+    setSyncStatus('同期エラー');
+  }
+}
+
+// ハンバーガーメニュー制御
+menuBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const isHidden = dropdownMenu.classList.toggle('hidden');
+  menuBtn.setAttribute('aria-expanded', String(!isHidden));
+});
+
+document.addEventListener('click', (e) => {
+  if (!dropdownMenu.contains(e.target) && !menuBtn.contains(e.target)) {
+    dropdownMenu.classList.add('hidden');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  }
+});
+
+// フィルタ変更
+chkUnmastered.addEventListener('change', () => {
+  filterState.includeUnmastered = chkUnmastered.checked;
+  renderStartScreen();
+});
+
+chkMastered.addEventListener('change', () => {
+  filterState.includeMastered = chkMastered.checked;
+  renderStartScreen();
+});
+
+rangeRadios.forEach((radio) => {
+  radio.addEventListener('change', () => {
+    if (radio.checked) {
+      filterState.range = radio.value;
+      renderStartScreen();
+    }
+  });
+});
+
+// 学習開始
+startStudyBtn.addEventListener('click', () => {
+  studyQueue = filterWords(allWords, filterState);
+  if (studyQueue.length === 0) return;
+  currentIndex = 0;
+  dropdownMenu.classList.add('hidden');
+  switchView(studyView);
+  renderCurrentCard();
+});
+
+function renderCurrentCard() {
+  const item = studyQueue[currentIndex];
+  if (!item) {
+    finishSession();
+    return;
+  }
+
+  isRevealed = false;
+  flashcard.style.transform = '';
+  flashcard.style.opacity = '1';
+
+  progressText.textContent = `${currentIndex + 1} / ${studyQueue.length}`;
+  progressFill.style.width = `${(currentIndex / studyQueue.length) * 100}%`;
+
+  const isMastered = item.status === 'mastered';
+  cardStatusTag.textContent = isMastered ? '習得済み' : '未習得';
+  cardStatusTag.className = `status-tag ${isMastered ? 'mastered' : ''}`;
+  cardDateTag.textContent = item.registered_at || '';
+
+  cardWord.textContent = item.word;
+  cardMeaning.textContent = item.meaning;
+  cardReviewCount.textContent = `学習回数: ${item.review_count || 0}`;
+
+  if (item.source_url) {
+    cardSourceLink.href = item.source_url;
+    cardSourceLink.classList.remove('hidden');
+  } else {
+    cardSourceLink.classList.add('hidden');
+  }
+
+  meaningArea.classList.add('hidden');
+  tapHint.classList.remove('hidden');
+}
+
+function revealMeaning() {
+  if (isRevealed) return;
+  isRevealed = true;
+  meaningArea.classList.remove('hidden');
+  tapHint.classList.add('hidden');
+}
+
+flashcard.addEventListener('click', (e) => {
+  if (e.target.closest('#speakBtn') || e.target.closest('#cardSourceLink')) return;
+  revealMeaning();
+});
+
+speakBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const item = studyQueue[currentIndex];
+  if (item) speakEnglish(item.word, speechRate);
+});
+
+rateToggleBtn.addEventListener('click', () => {
+  speechRate = speechRate === 1.0 ? 0.8 : 1.0;
+  rateToggleBtn.textContent = `${speechRate.toFixed(1)}x`;
+});
+
+async function judgeCurrent(isKnown) {
+  const item = studyQueue[currentIndex];
+  if (!item) return;
+
+  const nowIso = new Date().toISOString();
+  const updated = {
+    ...item,
+    status: isKnown ? 'mastered' : 'unmastered',
+    review_count: (Number(item.review_count) || 0) + 1,
+    last_reviewed_at: nowIso,
+    updated_at: nowIso
+  };
+
+  await updateWordLocal(updated);
+  currentIndex++;
+  renderCurrentCard();
+}
+
+btnKnown.addEventListener('click', () => judgeCurrent(true));
+btnUnknown.addEventListener('click', () => judgeCurrent(false));
+
+// タッチスワイプ仕分け
+let touchStartX = 0;
+let touchDeltaX = 0;
+const leftHint = flashcard.querySelector('.swipe-left');
+const rightHint = flashcard.querySelector('.swipe-right');
+
+flashcard.addEventListener('touchstart', (e) => {
+  touchStartX = e.touches[0].clientX;
+  touchDeltaX = 0;
+  flashcard.classList.add('dragging');
+}, { passive: true });
+
+flashcard.addEventListener('touchmove', (e) => {
+  touchDeltaX = e.touches[0].clientX - touchStartX;
+  if (Math.abs(touchDeltaX) < 10) return;
+  flashcard.style.transform = `translateX(${touchDeltaX}px) rotate(${touchDeltaX * 0.04}deg)`;
+  rightHint.style.opacity = touchDeltaX > 20 ? Math.min(1, touchDeltaX / 90) : 0;
+  leftHint.style.opacity = touchDeltaX < -20 ? Math.min(1, -touchDeltaX / 90) : 0;
+}, { passive: true });
+
+flashcard.addEventListener('touchend', () => {
+  flashcard.classList.remove('dragging');
+  leftHint.style.opacity = 0;
+  rightHint.style.opacity = 0;
+
+  if (touchDeltaX > 90) {
+    judgeCurrent(true);
+  } else if (touchDeltaX < -90) {
+    judgeCurrent(false);
+  } else {
+    flashcard.style.transform = '';
+  }
+  touchDeltaX = 0;
+});
+
+async function finishSession() {
+  progressFill.style.width = '100%';
+  completeSummary.textContent = `${studyQueue.length}語を仕分けしました`;
+  switchView(completeView);
+  await refreshFromLocal();
+  // バックグラウンドで学習結果をバッチ送信
+  pushDirtyUpdates()
+    .then((r) => {
+      if (r.pushed > 0) setSyncStatus('同期完了');
+    })
+    .catch(() => setSyncStatus('未送信あり'));
+}
+
+backToStartBtn.addEventListener('click', async () => {
+  await refreshFromLocal();
+  switchView(startView);
+  pushDirtyUpdates().catch(() => {});
+});
+
+finishHomeBtn.addEventListener('click', async () => {
+  await refreshFromLocal();
+  switchView(startView);
+});
+
+syncBtn.addEventListener('click', () => runSync(false));
+
+// 接続設定モーダル
+openSettingsBtn.addEventListener('click', async () => {
+  dropdownMenu.classList.add('hidden');
+  const { gasUrl, apiToken } = await getConnectionConfig();
+  inputGasUrl.value = gasUrl;
+  inputApiToken.value = apiToken;
+  settingsModal.classList.remove('hidden');
+});
+
+closeSettingsBtn.addEventListener('click', () => {
+  settingsModal.classList.add('hidden');
+});
+
+saveSettingsBtn.addEventListener('click', async () => {
+  await saveConnectionConfig(inputGasUrl.value, inputApiToken.value);
+  settingsModal.classList.add('hidden');
+  await runSync(false);
+});
+
+forceFullSyncBtn.addEventListener('click', async () => {
+  await saveConnectionConfig(inputGasUrl.value, inputApiToken.value);
+  settingsModal.classList.add('hidden');
+  await runSync(true);
+});
+
+// オンライン復帰時に自動同期
+window.addEventListener('online', () => runSync(false));
+
+// 起動処理：ローカルから即座に描画 -> 裏で差分同期
+(async () => {
+  await refreshFromLocal();
+  const { gasUrl, apiToken } = await getConnectionConfig();
+  if (!gasUrl || !apiToken) {
+    setSyncStatus('未設定');
+  } else {
+    runSync(false);
+  }
+})();
