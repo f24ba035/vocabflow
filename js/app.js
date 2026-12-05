@@ -256,9 +256,18 @@ limitMinusBtn.addEventListener('click', (e) => {
   }
 });
 
+function shuffleArray(list) {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 // 学習開始
 startStudyBtn.addEventListener('click', () => {
-  const filtered = filterWords(allWords, filterState);
+  const filtered = shuffleArray(filterWords(allWords, filterState));
   studyQueue = questionLimit > 0 ? filtered.slice(0, questionLimit) : filtered;
   if (studyQueue.length === 0) return;
   currentIndex = 0;

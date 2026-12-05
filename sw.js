@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vocabflow-v11';
+const CACHE_NAME = 'vocabflow-v12';
 const ASSETS = [
   './',
   './index.html',
