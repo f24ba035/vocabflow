@@ -111,10 +111,13 @@ function renderBlockSelector() {
     if (b >= blockCount) filterState.selectedBlocks.delete(b);
   }
 
-  // 選択範囲の未習得数 / 単語数（未選択時は 0 / 0）
+  // 選択範囲の対象数（習得状況フィルタ反映） / 選択範囲の総数（未選択時は 0 / 0）
   const scoped = getBlockScopedWords(allWords, filterState.selectedBlocks);
-  const unmasteredCount = scoped.filter((w) => w.status !== 'mastered').length;
-  blockStatsText.textContent = `${unmasteredCount} / ${scoped.length}`;
+  const matchedCount = scoped.filter((w) => {
+    const isMastered = w.status === 'mastered';
+    return isMastered ? filterState.includeMastered : filterState.includeUnmastered;
+  }).length;
+  blockStatsText.textContent = `${matchedCount} / ${scoped.length}`;
 
   blockGrid.innerHTML = '';
   const frag = document.createDocumentFragment();
