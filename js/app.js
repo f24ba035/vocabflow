@@ -1,6 +1,6 @@
 import { getAllWords, updateWordLocal } from './db.js';
 import { filterWords, getBlockScopedWords } from './filter.js';
-import { speakEnglish } from './audio.js';
+import { speakEnglish, getVoiceDebugInfo } from './audio.js';
 import { syncAll, pushDirtyUpdates, getConnectionConfig, saveConnectionConfig } from './sync.js';
 
 // Service Worker 登録
@@ -89,6 +89,7 @@ const inputGasUrl = document.getElementById('inputGasUrl');
 const inputApiToken = document.getElementById('inputApiToken');
 const saveSettingsBtn = document.getElementById('saveSettingsBtn');
 const forceFullSyncBtn = document.getElementById('forceFullSyncBtn');
+const voiceDebugBox = document.getElementById('voiceDebugBox');
 
 function switchView(viewEl) {
   [startView, studyView, completeView].forEach((v) => v.classList.remove('active'));
@@ -535,6 +536,8 @@ syncBtn.addEventListener('click', () => runSync(false));
 function showSettingsHome() {
   settingsHomePane.classList.remove('hidden');
   settingsGasPane.classList.add('hidden');
+  const info = getVoiceDebugInfo();
+  voiceDebugBox.textContent = `使用中: ${info.selected} / en-US一覧(${info.enUs.length}): ${info.enUs.join(', ') || 'なし'}`;
 }
 
 function closeSettingsModal() {

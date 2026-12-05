@@ -32,6 +32,19 @@ if ('speechSynthesis' in window) {
   };
 }
 
+export function getVoiceDebugInfo() {
+  if (!('speechSynthesis' in window)) return { selected: '非対応', enUs: [] };
+  const voices = window.speechSynthesis.getVoices() || [];
+  const selected = cachedVoice || pickBestEnglishVoice();
+  const enUs = voices
+    .filter((v) => v.lang === 'en-US' || v.lang === 'en_US')
+    .map((v) => `${v.name} (${v.lang})`);
+  return {
+    selected: selected ? `${selected.name} (${selected.lang})` : 'なし',
+    enUs
+  };
+}
+
 export function speakEnglish(text, rate = 1.0) {
   if (!('speechSynthesis' in window) || !text) return;
   window.speechSynthesis.cancel();
