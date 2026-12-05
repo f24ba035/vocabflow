@@ -52,9 +52,8 @@ const activeFilterPill = document.getElementById('activeFilterPill');
 const targetCountEl = document.getElementById('targetCount');
 const totalStatsText = document.getElementById('totalStatsText');
 const startStudyBtn = document.getElementById('startStudyBtn');
-const statToday = document.getElementById('statToday');
-const statWeek = document.getElementById('statWeek');
-const statMastered = document.getElementById('statMastered');
+const wordListCount = document.getElementById('wordListCount');
+const wordListContainer = document.getElementById('wordListContainer');
 
 const backToStartBtn = document.getElementById('backToStartBtn');
 const progressText = document.getElementById('progressText');
@@ -100,16 +99,49 @@ function renderStartScreen() {
       : `ローカル保存済み: ${allWords.length}語`;
   startStudyBtn.disabled = filtered.length === 0;
 
-  // サマリー統計
-  statToday.textContent = String(
-    filterWords(allWords, { range: 'today', includeUnmastered: true, includeMastered: true }).length
-  );
-  statWeek.textContent = String(
-    filterWords(allWords, { range: 'week', includeUnmastered: true, includeMastered: true }).length
-  );
-  statMastered.textContent = String(
-    filterWords(allWords, { range: 'all', includeUnmastered: false, includeMastered: true }).length
-  );
+  // 対象単語の一覧描画
+  wordListCount.textContent = `${filtered.length}件`;
+  wordListContainer.innerHTML = '';
+
+  if (filtered.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'word-list-empty';
+    empty.textContent = 'この条件に該当する単語はありません';
+    wordListContainer.appendChild(empty);
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  for (const item of filtered) {
+    const row = document.createElement('div');
+    row.className = 'word-row';
+
+    const main = document.createElement('div');
+    main.className = 'word-row-main';
+
+    const en = document.createElement('div');
+    en.className = 'word-row-en';
+    en.textContent = item.word;
+
+    const ja = document.createElement('div');
+    ja.className = 'word-row-ja';
+    ja.textContent = item.meaning;
+
+    main.appendChild(en);
+    main.appendChild(ja);
+
+    const playBtn = document.createElement('button');
+    playBtn.className = 'word-row-play';
+    playBtn.type = 'button';
+    playBtn.setAttribute('aria-label', `${item.word} を発音`);
+    playBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4" /></svg>';
+    playBtn.addEventListener('click', () => speakEnglish(item.word, speechRate));
+
+    row.appendChild(main);
+    row.appendChild(playBtn);
+    frag.appendChild(row);
+  }
+  wordListContainer.appendChild(frag);
 }
 
 async function refreshFromLocal() {
