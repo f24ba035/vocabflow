@@ -144,8 +144,7 @@ function renderBlockSelector() {
 function renderStartScreen() {
   renderBlockSelector();
   const filtered = filterWords(allWords, filterState);
-  const actualCount = questionLimit > 0 ? Math.min(filtered.length, questionLimit) : filtered.length;
-  targetCountEl.textContent = String(actualCount);
+  targetCountEl.textContent = String(filtered.length);
   startStudyBtn.disabled = filtered.length === 0;
 
   // 対象単語の一覧描画
