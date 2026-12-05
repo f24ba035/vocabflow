@@ -12,7 +12,10 @@ if ('serviceWorker' in navigator) {
 
 // 状態管理
 let allWords = [];
-let studyQueue = [];
+let sessionPool = [];    // 1周分のシャッフル済み全単語
+let sessionCursor = 0;   // sessionPool 内の現在位置
+let studyQueue = [];     // 現在のセット（例: 10問）
+let setResults = [];     // 現在のセットの仕分け結果（出題順）
 let currentIndex = 0;
 const SPEECH_RATES = [0.5, 0.8, 1.0, 1.2];
 let isRevealed = false;
@@ -67,8 +70,11 @@ const cardMeaning = document.getElementById('cardMeaning');
 const btnUnknown = document.getElementById('btnUnknown');
 const btnKnown = document.getElementById('btnKnown');
 
+const completeTitle = document.getElementById('completeTitle');
 const completeSummary = document.getElementById('completeSummary');
+const nextSetBtn = document.getElementById('nextSetBtn');
 const finishHomeBtn = document.getElementById('finishHomeBtn');
+const resultListContainer = document.getElementById('resultListContainer');
 
 const settingsModal = document.getElementById('settingsModal');
 const settingsHomePane = document.getElementById('settingsHomePane');
@@ -265,15 +271,23 @@ function shuffleArray(list) {
   return arr;
 }
 
-// 学習開始
-startStudyBtn.addEventListener('click', () => {
-  const filtered = shuffleArray(filterWords(allWords, filterState));
-  studyQueue = questionLimit > 0 ? filtered.slice(0, questionLimit) : filtered;
-  if (studyQueue.length === 0) return;
+function startNextSet() {
+  const step = questionLimit > 0 ? questionLimit : sessionPool.length;
+  studyQueue = sessionPool.slice(sessionCursor, sessionCursor + step);
+  sessionCursor += studyQueue.length;
+  setResults = [];
   currentIndex = 0;
-  dropdownMenu.classList.add('hidden');
   switchView(studyView);
   renderCurrentCard();
+}
+
+// 学習開始（対象全単語をシャッフルして1周分のプールを作成）
+startStudyBtn.addEventListener('click', () => {
+  sessionPool = shuffleArray(filterWords(allWords, filterState));
+  if (sessionPool.length === 0) return;
+  sessionCursor = 0;
+  dropdownMenu.classList.add('hidden');
+  startNextSet();
 });
 
 function renderCurrentCard() {
@@ -359,6 +373,7 @@ async function judgeCurrent(isKnown) {
   };
 
   await updateWordLocal(updated);
+  setResults.push({ word: updated.word, meaning: updated.meaning, isKnown });
   currentIndex++;
   renderCurrentCard();
 }
@@ -402,7 +417,55 @@ flashcard.addEventListener('touchend', () => {
 });
 
 async function finishSession() {
-  completeSummary.textContent = `${studyQueue.length}語を仕分けしました`;
+  const remaining = sessionPool.length - sessionCursor;
+  if (remaining > 0) {
+    const nextCount = questionLimit > 0 ? Math.min(questionLimit, remaining) : remaining;
+    completeTitle.textContent = 'セット完了！';
+    completeSummary.textContent = `${setResults.length}問完了（残り ${remaining}問 / 全 ${sessionPool.length}問）`;
+    nextSetBtn.textContent = `次の${nextCount}問へ進む`;
+    nextSetBtn.classList.remove('hidden');
+  } else {
+    completeTitle.textContent = '1周お疲れさまでした！';
+    completeSummary.textContent = `全 ${sessionPool.length}問を完了しました`;
+    nextSetBtn.classList.add('hidden');
+  }
+
+  // 出題順に結果一覧を描画（単語 + 訳 + 赤! / 緑✓）
+  resultListContainer.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (const res of setResults) {
+    const row = document.createElement('div');
+    row.className = 'word-row';
+
+    const main = document.createElement('div');
+    main.className = 'word-row-main';
+
+    const en = document.createElement('div');
+    en.className = 'word-row-en';
+    en.textContent = res.word;
+
+    const ja = document.createElement('div');
+    ja.className = 'word-row-ja';
+    ja.textContent = res.meaning;
+
+    main.appendChild(en);
+    main.appendChild(ja);
+
+    const actions = document.createElement('div');
+    actions.className = 'word-row-actions';
+
+    const icon = document.createElement('span');
+    icon.className = `word-status-icon ${res.isKnown ? 'mastered lit' : 'unmastered lit'}`;
+    icon.textContent = res.isKnown ? '✓' : '!';
+    icon.setAttribute('aria-label', res.isKnown ? '習得済み' : '未習得');
+
+    actions.appendChild(icon);
+    row.appendChild(main);
+    row.appendChild(actions);
+    frag.appendChild(row);
+  }
+  resultListContainer.appendChild(frag);
+
   switchView(completeView);
   await refreshFromLocal();
   // バックグラウンドで学習結果をバッチ送信
@@ -412,6 +475,12 @@ async function finishSession() {
     })
     .catch(() => setSyncStatus('未送信あり'));
 }
+
+nextSetBtn.addEventListener('click', () => {
+  if (sessionCursor < sessionPool.length) {
+    startNextSet();
+  }
+});
 
 backToStartBtn.addEventListener('click', async () => {
   await refreshFromLocal();
