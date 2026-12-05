@@ -276,7 +276,7 @@ function renderCurrentCard() {
   cardWord.textContent = item.word;
   cardMeaning.textContent = item.meaning;
 
-  meaningArea.classList.add('hidden');
+  meaningArea.classList.add('is-hidden');
 
   if (autoSpeak) {
     speakEnglish(item.word, speechRate);
@@ -309,7 +309,7 @@ revealBtn.addEventListener('click', () => {
 function revealMeaning() {
   if (isRevealed) return;
   isRevealed = true;
-  meaningArea.classList.remove('hidden');
+  meaningArea.classList.remove('is-hidden');
 }
 
 flashcard.addEventListener('click', () => {
