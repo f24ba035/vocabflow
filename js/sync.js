@@ -57,6 +57,9 @@ export async function pushDirtyUpdates() {
   if (!data.ok) throw new Error(data.error || 'sync_push failed');
 
   await clearDirtyIds(dirtyWords.map((w) => w.id));
+  if (data.server_time) {
+    await setMeta('last_sync_at', data.server_time);
+  }
   return { pushed: data.updated || dirtyWords.length };
 }
 
@@ -90,12 +93,14 @@ export async function pullDiffUpdates(forceFull = false) {
 }
 
 /**
- * 双方向差分同期（Push -> Pull）
+ * 双方向差分同期（Pull -> Push）
+ * 先にPullで他端末の更新を取り込み、続いてPushしてlast_sync_atを進めることで
+ * 自分の学習結果が次回Pull時に重複カウントされるのを防ぐ
  */
 export async function syncAll(forceFull = false) {
-  const pushRes = await pushDirtyUpdates();
-  if (pushRes.offline || pushRes.unconfigured) return pushRes;
   const pullRes = await pullDiffUpdates(forceFull);
+  if (pullRes.offline || pullRes.unconfigured) return pullRes;
+  const pushRes = await pushDirtyUpdates();
   return {
     pushed: pushRes.pushed || 0,
     pulled: pullRes.pulled || 0
