@@ -16,6 +16,7 @@ let studyQueue = [];
 let currentIndex = 0;
 let isRevealed = false;
 let speechRate = 1.0;
+let autoSpeak = localStorage.getItem('vocabflow_auto_speak') === 'true';
 
 const filterState = {
   range: 'week',
@@ -47,11 +48,13 @@ const statMastered = document.getElementById('statMastered');
 const backToStartBtn = document.getElementById('backToStartBtn');
 const progressText = document.getElementById('progressText');
 const progressFill = document.getElementById('progressFill');
+const autoSpeakBtn = document.getElementById('autoSpeakBtn');
 const rateToggleBtn = document.getElementById('rateToggleBtn');
 const flashcard = document.getElementById('flashcard');
 const cardStatusTag = document.getElementById('cardStatusTag');
 const cardDateTag = document.getElementById('cardDateTag');
 const cardWord = document.getElementById('cardWord');
+const revealBtn = document.getElementById('revealBtn');
 const speakBtn = document.getElementById('speakBtn');
 const meaningArea = document.getElementById('meaningArea');
 const cardMeaning = document.getElementById('cardMeaning');
@@ -201,7 +204,30 @@ function renderCurrentCard() {
 
   meaningArea.classList.add('hidden');
   tapHint.classList.remove('hidden');
+
+  if (autoSpeak) {
+    speakEnglish(item.word, speechRate);
+  }
 }
+
+function updateAutoSpeakUI() {
+  autoSpeakBtn.textContent = autoSpeak ? '自動音声 ON' : '自動音声 OFF';
+  autoSpeakBtn.classList.toggle('active', autoSpeak);
+}
+updateAutoSpeakUI();
+
+autoSpeakBtn.addEventListener('click', () => {
+  autoSpeak = !autoSpeak;
+  localStorage.setItem('vocabflow_auto_speak', String(autoSpeak));
+  updateAutoSpeakUI();
+  if (autoSpeak && studyQueue[currentIndex]) {
+    speakEnglish(studyQueue[currentIndex].word, speechRate);
+  }
+});
+
+revealBtn.addEventListener('click', () => {
+  revealMeaning();
+});
 
 function revealMeaning() {
   if (isRevealed) return;

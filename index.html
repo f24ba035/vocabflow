@@ -121,7 +121,10 @@
         <div class="study-topbar">
           <button id="backToStartBtn" class="text-btn">← 終了</button>
           <span id="progressText" class="progress-text">1 / 10</span>
-          <button id="rateToggleBtn" class="rate-btn" title="読み上げ速度">1.0x</button>
+          <div class="topbar-controls">
+            <button id="autoSpeakBtn" class="rate-btn" title="自動音声再生">自動音声 OFF</button>
+            <button id="rateToggleBtn" class="rate-btn" title="読み上げ速度">1.0x</button>
+          </div>
         </div>
 
         <div class="progress-track">
@@ -140,14 +143,6 @@
 
             <div class="card-body">
               <div id="cardWord" class="card-word">ephemeral</div>
-              <button id="speakBtn" class="speak-btn" aria-label="発音を聞く">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                </svg>
-                <span>発音</span>
-              </button>
 
               <div id="meaningArea" class="meaning-area hidden">
                 <div class="meaning-divider"></div>
@@ -157,20 +152,30 @@
                   <a id="cardSourceLink" class="source-link hidden" target="_blank" rel="noopener noreferrer">登録元ページ ↗</a>
                 </div>
               </div>
-              <p id="tapHint" class="tap-hint">タップして意味を表示</p>
+              <p id="tapHint" class="tap-hint">タップまたは「解説」で意味を表示</p>
             </div>
           </div>
         </div>
 
         <div class="judge-actions">
-          <button id="btnUnknown" class="judge-btn btn-unknown">
-            <span class="judge-icon">✕</span>
-            <span>わからない</span>
-          </button>
-          <button id="btnKnown" class="judge-btn btn-known">
-            <span class="judge-icon">○</span>
-            <span>わかる</span>
-          </button>
+          <div class="judge-main">
+            <button id="btnUnknown" class="judge-btn btn-unknown">
+              <span class="judge-icon">✕</span>
+              <span>わからない</span>
+            </button>
+            <button id="btnKnown" class="judge-btn btn-known">
+              <span class="judge-icon">○</span>
+              <span>わかる</span>
+            </button>
+          </div>
+          <div class="judge-tools">
+            <button id="revealBtn" class="circle-btn" aria-label="解説を表示">解説</button>
+            <button id="speakBtn" class="circle-btn" aria-label="発音を再生">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+            </button>
+          </div>
         </div>
       </section>
 
