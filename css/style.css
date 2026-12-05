@@ -456,7 +456,7 @@ html, body {
 .word-row-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -470,16 +470,21 @@ html, body {
   font-size: 13px;
   font-weight: 800;
   line-height: 1;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  opacity: 0.35;
 }
 
-.word-status-icon.unmastered {
+.word-status-icon.unmastered.lit {
   background: var(--unknown-soft);
   color: var(--unknown);
+  opacity: 1;
 }
 
-.word-status-icon.mastered {
+.word-status-icon.mastered.lit {
   background: var(--known-soft);
   color: var(--known);
+  opacity: 1;
 }
 
 .word-row-play {
