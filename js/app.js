@@ -550,11 +550,6 @@ function renderVoiceOptions() {
 
   voiceSelect.innerHTML = '';
 
-  const autoOpt = document.createElement('option');
-  autoOpt.value = 'auto';
-  autoOpt.textContent = '自動（Samantha Enhanced 優先）';
-  voiceSelect.appendChild(autoOpt);
-
   const defaultOpt = document.createElement('option');
   defaultOpt.value = 'default';
   defaultOpt.textContent = 'OSデフォルト';
@@ -569,7 +564,7 @@ function renderVoiceOptions() {
 
   voiceSelect.value = current;
   if (voiceSelect.value !== current) {
-    voiceSelect.value = 'auto';
+    voiceSelect.value = 'default';
   }
 }
 
