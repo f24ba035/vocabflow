@@ -1,6 +1,12 @@
 import { getAllWords, updateWordLocal } from './db.js';
 import { filterWords, getBlockScopedWords } from './filter.js';
-import { speakEnglish } from './audio.js';
+import {
+  speakEnglish,
+  getAvailableEnglishVoices,
+  getSelectedVoiceUri,
+  setSelectedVoiceUri,
+  onVoicesReady
+} from './audio.js';
 import { syncAll, pushDirtyUpdates, getConnectionConfig, saveConnectionConfig } from './sync.js';
 
 // Service Worker 登録
@@ -89,6 +95,8 @@ const inputGasUrl = document.getElementById('inputGasUrl');
 const inputApiToken = document.getElementById('inputApiToken');
 const saveSettingsBtn = document.getElementById('saveSettingsBtn');
 const forceFullSyncBtn = document.getElementById('forceFullSyncBtn');
+const voiceSelect = document.getElementById('voiceSelect');
+const testVoiceBtn = document.getElementById('testVoiceBtn');
 
 function switchView(viewEl) {
   [startView, studyView, completeView].forEach((v) => v.classList.remove('active'));
@@ -530,8 +538,54 @@ finishHomeBtn.addEventListener('click', async () => {
 
 syncBtn.addEventListener('click', () => runSync(false));
 
+// 音声選択プルダウンの構築
+function renderVoiceOptions() {
+  if (!voiceSelect) return;
+  const current = getSelectedVoiceUri();
+  const voices = getAvailableEnglishVoices();
+
+  voiceSelect.innerHTML = '';
+
+  const autoOpt = document.createElement('option');
+  autoOpt.value = 'auto';
+  autoOpt.textContent = '自動（Samantha Enhanced 優先）';
+  voiceSelect.appendChild(autoOpt);
+
+  const defaultOpt = document.createElement('option');
+  defaultOpt.value = 'default';
+  defaultOpt.textContent = 'OSデフォルト';
+  voiceSelect.appendChild(defaultOpt);
+
+  for (const v of voices) {
+    const opt = document.createElement('option');
+    opt.value = v.voiceURI;
+    opt.textContent = `${v.name} (${v.lang})`;
+    voiceSelect.appendChild(opt);
+  }
+
+  voiceSelect.value = current;
+  if (voiceSelect.value !== current) {
+    voiceSelect.value = 'auto';
+  }
+}
+
+onVoicesReady(renderVoiceOptions);
+
+if (voiceSelect) {
+  voiceSelect.addEventListener('change', () => {
+    setSelectedVoiceUri(voiceSelect.value);
+  });
+}
+
+if (testVoiceBtn) {
+  testVoiceBtn.addEventListener('click', () => {
+    speakEnglish('Hello, this is a voice test.', speechRate);
+  });
+}
+
 // 詳細設定モーダル（包括メニュー ⇔ GAS接続設定）
 function showSettingsHome() {
+  renderVoiceOptions();
   settingsHomePane.classList.remove('hidden');
   settingsGasPane.classList.add('hidden');
 }
