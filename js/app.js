@@ -85,11 +85,15 @@ const resultListContainer = document.getElementById('resultListContainer');
 
 const settingsModal = document.getElementById('settingsModal');
 const settingsHomePane = document.getElementById('settingsHomePane');
+const settingsVoicePane = document.getElementById('settingsVoicePane');
 const settingsGasPane = document.getElementById('settingsGasPane');
 const openSettingsBtn = document.getElementById('openSettingsBtn');
+const openVoiceSettingsBtn = document.getElementById('openVoiceSettingsBtn');
 const openGasSettingsBtn = document.getElementById('openGasSettingsBtn');
+const backSettingsHomeVoiceBtn = document.getElementById('backSettingsHomeVoiceBtn');
 const backSettingsHomeBtn = document.getElementById('backSettingsHomeBtn');
 const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+const closeSettingsVoiceBtn = document.getElementById('closeSettingsVoiceBtn');
 const closeSettingsGasBtn = document.getElementById('closeSettingsGasBtn');
 const inputGasUrl = document.getElementById('inputGasUrl');
 const inputApiToken = document.getElementById('inputApiToken');
@@ -583,10 +587,10 @@ if (testVoiceBtn) {
   });
 }
 
-// 詳細設定モーダル（包括メニュー ⇔ GAS接続設定）
+// 詳細設定モーダル（包括メニュー ⇔ 音声選択 / GAS接続設定）
 function showSettingsHome() {
-  renderVoiceOptions();
   settingsHomePane.classList.remove('hidden');
+  settingsVoicePane.classList.add('hidden');
   settingsGasPane.classList.add('hidden');
 }
 
@@ -600,16 +604,26 @@ openSettingsBtn.addEventListener('click', () => {
   settingsModal.classList.remove('hidden');
 });
 
+openVoiceSettingsBtn.addEventListener('click', () => {
+  renderVoiceOptions();
+  settingsHomePane.classList.add('hidden');
+  settingsGasPane.classList.add('hidden');
+  settingsVoicePane.classList.remove('hidden');
+});
+
 openGasSettingsBtn.addEventListener('click', async () => {
   const { gasUrl, apiToken } = await getConnectionConfig();
   inputGasUrl.value = gasUrl;
   inputApiToken.value = apiToken;
   settingsHomePane.classList.add('hidden');
+  settingsVoicePane.classList.add('hidden');
   settingsGasPane.classList.remove('hidden');
 });
 
+backSettingsHomeVoiceBtn.addEventListener('click', showSettingsHome);
 backSettingsHomeBtn.addEventListener('click', showSettingsHome);
 closeSettingsBtn.addEventListener('click', closeSettingsModal);
+closeSettingsVoiceBtn.addEventListener('click', closeSettingsModal);
 closeSettingsGasBtn.addEventListener('click', closeSettingsModal);
 
 saveSettingsBtn.addEventListener('click', async () => {
