@@ -205,14 +205,6 @@
         </div>
         <div class="modal-body">
           <div class="settings-group">
-            <div class="settings-group-label">音声</div>
-            <button id="openVoiceSettingsBtn" class="settings-row-btn" type="button">
-              <span>音声選択</span>
-              <span class="chevron">›</span>
-            </button>
-          </div>
-
-          <div class="settings-group">
             <div class="settings-group-label">連携</div>
             <button id="openGasSettingsBtn" class="settings-row-btn" type="button">
               <span>GAS 接続設定</span>
@@ -230,22 +222,7 @@
         </div>
       </div>
 
-      <!-- 2. 音声選択サブ画面 -->
-      <div id="settingsVoicePane" class="hidden">
-        <div class="modal-header">
-          <button id="backSettingsHomeVoiceBtn" class="text-btn" type="button">← 戻る</button>
-          <h2>音声選択</h2>
-          <button id="closeSettingsVoiceBtn" class="icon-btn" aria-label="閉じる">✕</button>
-        </div>
-        <div class="modal-body">
-          <label class="field-label" for="voiceSelect">読み上げ音声</label>
-          <select id="voiceSelect" class="field-input" aria-label="読み上げ音声"></select>
-
-          <button id="testVoiceBtn" class="primary-btn" type="button">試し聞き</button>
-        </div>
-      </div>
-
-      <!-- 3. GAS 接続設定サブ画面（保存のみ） -->
+      <!-- 2. GAS 接続設定サブ画面（保存のみ） -->
       <div id="settingsGasPane" class="hidden">
         <div class="modal-header">
           <button id="backSettingsHomeBtn" class="text-btn" type="button">← 戻る</button>

@@ -962,9 +962,3 @@ html, body {
 .field-input:focus {
   border-color: var(--accent);
 }
-
-select.field-input {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-}

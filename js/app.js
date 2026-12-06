@@ -1,12 +1,6 @@
 import { getAllWords, updateWordLocal } from './db.js';
 import { filterWords, getBlockScopedWords } from './filter.js';
-import {
-  speakEnglish,
-  getAvailableEnglishVoices,
-  getSelectedVoiceUri,
-  setSelectedVoiceUri,
-  onVoicesReady
-} from './audio.js';
+import { speakEnglish } from './audio.js';
 import { syncAll, pushDirtyUpdates, getConnectionConfig, saveConnectionConfig } from './sync.js';
 
 // Service Worker 登録
@@ -85,22 +79,16 @@ const resultListContainer = document.getElementById('resultListContainer');
 
 const settingsModal = document.getElementById('settingsModal');
 const settingsHomePane = document.getElementById('settingsHomePane');
-const settingsVoicePane = document.getElementById('settingsVoicePane');
 const settingsGasPane = document.getElementById('settingsGasPane');
 const openSettingsBtn = document.getElementById('openSettingsBtn');
-const openVoiceSettingsBtn = document.getElementById('openVoiceSettingsBtn');
 const openGasSettingsBtn = document.getElementById('openGasSettingsBtn');
-const backSettingsHomeVoiceBtn = document.getElementById('backSettingsHomeVoiceBtn');
 const backSettingsHomeBtn = document.getElementById('backSettingsHomeBtn');
 const closeSettingsBtn = document.getElementById('closeSettingsBtn');
-const closeSettingsVoiceBtn = document.getElementById('closeSettingsVoiceBtn');
 const closeSettingsGasBtn = document.getElementById('closeSettingsGasBtn');
 const inputGasUrl = document.getElementById('inputGasUrl');
 const inputApiToken = document.getElementById('inputApiToken');
 const saveSettingsBtn = document.getElementById('saveSettingsBtn');
 const forceFullSyncBtn = document.getElementById('forceFullSyncBtn');
-const voiceSelect = document.getElementById('voiceSelect');
-const testVoiceBtn = document.getElementById('testVoiceBtn');
 
 function switchView(viewEl) {
   [startView, studyView, completeView].forEach((v) => v.classList.remove('active'));
@@ -542,50 +530,9 @@ finishHomeBtn.addEventListener('click', async () => {
 
 syncBtn.addEventListener('click', () => runSync(false));
 
-// 音声選択プルダウンの構築
-function renderVoiceOptions() {
-  if (!voiceSelect) return;
-  const current = getSelectedVoiceUri();
-  const voices = getAvailableEnglishVoices();
-
-  voiceSelect.innerHTML = '';
-
-  const defaultOpt = document.createElement('option');
-  defaultOpt.value = 'default';
-  defaultOpt.textContent = 'OSデフォルト';
-  voiceSelect.appendChild(defaultOpt);
-
-  for (const v of voices) {
-    const opt = document.createElement('option');
-    opt.value = v.voiceURI;
-    opt.textContent = `${v.name} (${v.lang})`;
-    voiceSelect.appendChild(opt);
-  }
-
-  voiceSelect.value = current;
-  if (voiceSelect.value !== current) {
-    voiceSelect.value = 'default';
-  }
-}
-
-onVoicesReady(renderVoiceOptions);
-
-if (voiceSelect) {
-  voiceSelect.addEventListener('change', () => {
-    setSelectedVoiceUri(voiceSelect.value);
-  });
-}
-
-if (testVoiceBtn) {
-  testVoiceBtn.addEventListener('click', () => {
-    speakEnglish('Hello, this is a voice test.', speechRate);
-  });
-}
-
-// 詳細設定モーダル（包括メニュー ⇔ 音声選択 / GAS接続設定）
+// 詳細設定モーダル（包括メニュー ⇔ GAS接続設定）
 function showSettingsHome() {
   settingsHomePane.classList.remove('hidden');
-  settingsVoicePane.classList.add('hidden');
   settingsGasPane.classList.add('hidden');
 }
 
@@ -599,26 +546,16 @@ openSettingsBtn.addEventListener('click', () => {
   settingsModal.classList.remove('hidden');
 });
 
-openVoiceSettingsBtn.addEventListener('click', () => {
-  renderVoiceOptions();
-  settingsHomePane.classList.add('hidden');
-  settingsGasPane.classList.add('hidden');
-  settingsVoicePane.classList.remove('hidden');
-});
-
 openGasSettingsBtn.addEventListener('click', async () => {
   const { gasUrl, apiToken } = await getConnectionConfig();
   inputGasUrl.value = gasUrl;
   inputApiToken.value = apiToken;
   settingsHomePane.classList.add('hidden');
-  settingsVoicePane.classList.add('hidden');
   settingsGasPane.classList.remove('hidden');
 });
 
-backSettingsHomeVoiceBtn.addEventListener('click', showSettingsHome);
 backSettingsHomeBtn.addEventListener('click', showSettingsHome);
 closeSettingsBtn.addEventListener('click', closeSettingsModal);
-closeSettingsVoiceBtn.addEventListener('click', closeSettingsModal);
 closeSettingsGasBtn.addEventListener('click', closeSettingsModal);
 
 saveSettingsBtn.addEventListener('click', async () => {

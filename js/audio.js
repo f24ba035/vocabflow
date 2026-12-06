@@ -1,55 +1,11 @@
 /**
  * ブラウザ標準TTS（Web Speech API）による音声再生モジュール
- * - 初期状態は OS デフォルト（utter.voice 未指定）
- * - 詳細設定から取得できた英語ボイスを選択可能
- * - SpeechSynthesisVoice オブジェクトをキャッシュせず毎回 getVoices() から引き直す
+ * - 音声は OS デフォルト（utter.voice 未指定・en-US）を使用
+ * - 発話中のみ cancel() 後に短い待機を挟み、GC 防止のため utterance を保持
  */
 
-const VOICE_STORAGE_KEY = 'vocabflow_voice_uri';
 let currentUtterance = null;
 let speakTimerId = null;
-
-export function getSelectedVoiceUri() {
-  const saved = localStorage.getItem(VOICE_STORAGE_KEY);
-  if (!saved || saved === 'auto') return 'default';
-  return saved;
-}
-
-export function setSelectedVoiceUri(uri) {
-  localStorage.setItem(VOICE_STORAGE_KEY, uri || 'default');
-}
-
-export function getAvailableEnglishVoices() {
-  if (!('speechSynthesis' in window)) return [];
-  const voices = window.speechSynthesis.getVoices() || [];
-  return voices
-    .filter((v) => v.lang && v.lang.toLowerCase().startsWith('en'))
-    .sort((a, b) => {
-      const aUs = a.lang === 'en-US' || a.lang === 'en_US' ? 0 : 1;
-      const bUs = b.lang === 'en-US' || b.lang === 'en_US' ? 0 : 1;
-      return aUs - bUs || (a.name || '').localeCompare(b.name || '');
-    });
-}
-
-function resolveVoice() {
-  if (!('speechSynthesis' in window)) return null;
-  const selectedUri = getSelectedVoiceUri();
-  if (!selectedUri || selectedUri === 'default') {
-    return null;
-  }
-
-  const voices = window.speechSynthesis.getVoices() || [];
-  return (
-    voices.find((v) => v.voiceURI === selectedUri) ||
-    voices.find((v) => v.name === selectedUri) ||
-    null
-  );
-}
-
-export function onVoicesReady(callback) {
-  if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.addEventListener('voiceschanged', callback);
-}
 
 export function speakEnglish(text, rate = 1.0) {
   if (!('speechSynthesis' in window) || !text) return;
@@ -64,15 +20,8 @@ export function speakEnglish(text, rate = 1.0) {
 
   const doSpeak = () => {
     const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
     utter.rate = rate;
-
-    const voice = resolveVoice();
-    if (voice) {
-      utter.voice = voice;
-      utter.lang = voice.lang;
-    } else {
-      utter.lang = 'en-US';
-    }
 
     currentUtterance = utter;
     utter.onend = () => {
