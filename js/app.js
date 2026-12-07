@@ -414,7 +414,7 @@ async function judgeCurrent(isKnown) {
   };
 
   await updateWordLocal(updated);
-  setResults.push({ word: updated.word, meaning: updated.meaning, isKnown });
+  setResults.push({ item: updated, word: updated.word, meaning: updated.meaning, isKnown });
   currentIndex++;
   renderCurrentCard();
 }
@@ -489,12 +489,48 @@ async function finishSession() {
     const actions = document.createElement('div');
     actions.className = 'word-row-actions';
 
-    const icon = document.createElement('span');
-    icon.className = `word-status-icon ${res.isKnown ? 'mastered lit' : 'unmastered lit'}`;
-    icon.textContent = res.isKnown ? '✓' : '!';
-    icon.setAttribute('aria-label', res.isKnown ? '習得済み' : '未習得');
+    const unmasteredBtn = document.createElement('button');
+    unmasteredBtn.type = 'button';
+    unmasteredBtn.className = `word-status-icon unmastered${!res.isKnown ? ' lit' : ''}`;
+    unmasteredBtn.textContent = '!';
+    unmasteredBtn.setAttribute('aria-label', '未習得にする');
+    unmasteredBtn.setAttribute('aria-pressed', String(!res.isKnown));
 
-    actions.appendChild(icon);
+    const masteredBtn = document.createElement('button');
+    masteredBtn.type = 'button';
+    masteredBtn.className = `word-status-icon mastered${res.isKnown ? ' lit' : ''}`;
+    masteredBtn.textContent = '✓';
+    masteredBtn.setAttribute('aria-label', '習得済みにする');
+    masteredBtn.setAttribute('aria-pressed', String(res.isKnown));
+
+    const updateResultStatus = async (nextIsKnown) => {
+      if (res.isKnown === nextIsKnown) return;
+      res.isKnown = nextIsKnown;
+      unmasteredBtn.classList.toggle('lit', !nextIsKnown);
+      unmasteredBtn.setAttribute('aria-pressed', String(!nextIsKnown));
+      masteredBtn.classList.toggle('lit', nextIsKnown);
+      masteredBtn.setAttribute('aria-pressed', String(nextIsKnown));
+
+      const updatedItem = {
+        ...res.item,
+        status: nextIsKnown ? 'mastered' : 'unmastered',
+        updated_at: new Date().toISOString()
+      };
+      res.item = updatedItem;
+      await updateWordLocal(updatedItem);
+      await refreshFromLocal();
+      pushDirtyUpdates()
+        .then((r) => {
+          if (r.pushed > 0) setSyncStatus('同期完了');
+        })
+        .catch(() => setSyncStatus('未送信あり'));
+    };
+
+    unmasteredBtn.addEventListener('click', () => updateResultStatus(false));
+    masteredBtn.addEventListener('click', () => updateResultStatus(true));
+
+    actions.appendChild(unmasteredBtn);
+    actions.appendChild(masteredBtn);
     row.appendChild(main);
     row.appendChild(actions);
     frag.appendChild(row);

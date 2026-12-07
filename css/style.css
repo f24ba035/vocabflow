@@ -540,6 +540,20 @@ html, body {
   opacity: 1;
 }
 
+button.word-status-icon {
+  border: none;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.15s;
+}
+
+button.word-status-icon:active {
+  transform: scale(0.92);
+}
+
 .word-row-play {
   width: 36px;
   height: 36px;
