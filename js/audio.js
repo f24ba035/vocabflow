@@ -7,8 +7,17 @@
 let currentUtterance = null;
 let speakTimerId = null;
 
+function sanitizeForSpeech(text) {
+  return String(text || '')
+    .replace(/[～〜~…]+/g, ' ')
+    .replace(/\.{2,}/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function speakEnglish(text, rate = 1.0) {
-  if (!('speechSynthesis' in window) || !text) return;
+  const cleanText = sanitizeForSpeech(text);
+  if (!('speechSynthesis' in window) || !cleanText) return;
 
   if (speakTimerId) {
     clearTimeout(speakTimerId);
@@ -19,7 +28,7 @@ export function speakEnglish(text, rate = 1.0) {
   const needsCancel = synth.speaking || synth.pending;
 
   const doSpeak = () => {
-    const utter = new SpeechSynthesisUtterance(text);
+    const utter = new SpeechSynthesisUtterance(cleanText);
     utter.lang = 'en-US';
     utter.rate = rate;
 
